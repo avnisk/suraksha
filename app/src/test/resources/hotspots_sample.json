@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "disclaimer": "Aggregated advisory hotspot layer; no raw personal details. Not a guarantee of safety.",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5966, 12.9736]
+      },
+      "properties": {
+        "geohash": "tdr1y",
+        "count": 3,
+        "riskWeight": 2.45,
+        "topCategory": "POOR_LIGHTING",
+        "intensity": 1.0
+      }
+    }
+  ]
+}

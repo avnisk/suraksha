@@ -1,0 +1,75 @@
+{
+  "routes": [
+    {
+      "label": "FASTEST",
+      "durationSec": 420,
+      "distanceM": 1650,
+      "score": 62,
+      "polyline": [
+        { "lat": 12.9716, "lon": 77.5946 },
+        { "lat": 12.9816, "lon": 77.6046 }
+      ],
+      "geojson": {
+        "type": "LineString",
+        "coordinates": [
+          [77.5946, 12.9716],
+          [77.6046, 12.9816]
+        ]
+      },
+      "segments": [
+        {
+          "segmentId": "seg-tdr1y0k",
+          "from": { "lat": 12.9716, "lon": 77.5946 },
+          "to": { "lat": 12.9816, "lon": 77.6046 },
+          "lengthM": 200,
+          "score": 62,
+          "colour": "amber"
+        }
+      ],
+      "explanation": "Fastest option (safety score 62/100): mixed lighting and activity signals.",
+      "topFactors": [
+        { "feature": "streetLighting", "contribution": 10 },
+        { "feature": "incidentRisk", "contribution": -4 }
+      ]
+    },
+    {
+      "label": "SAFEST",
+      "durationSec": 540,
+      "distanceM": 1900,
+      "score": 84,
+      "polyline": [
+        { "lat": 12.9716, "lon": 77.5946 },
+        { "lat": 12.9816, "lon": 77.6046 }
+      ],
+      "geojson": {
+        "type": "LineString",
+        "coordinates": [
+          [77.5946, 12.9716],
+          [77.6046, 12.9816]
+        ]
+      },
+      "segments": [
+        {
+          "segmentId": "seg-tdr1y0m",
+          "from": { "lat": 12.9716, "lon": 77.5946 },
+          "to": { "lat": 12.9816, "lon": 77.6046 },
+          "lengthM": 220,
+          "score": 84,
+          "colour": "green"
+        }
+      ],
+      "explanation": "SAFEST route is safer (84 vs 62): better lighting, busier area. It is 2 min longer.",
+      "topFactors": [
+        { "feature": "streetLighting", "contribution": 18 }
+      ]
+    }
+  ],
+  "note": "Only 2 distinct routes available; fewer than 3 returned.",
+  "timeBucket": "evening",
+  "provider": "stub",
+  "syntheticData": true,
+  "advisoryOnly": true,
+  "confidence": "low (synthetic routing and baseline demonstration data)",
+  "disclaimer": "Advisory only. Always keep 112 available.",
+  "emergencyNumber": "112"
+}
