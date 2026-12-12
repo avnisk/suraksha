@@ -42,8 +42,9 @@ router.get('/heatmap', async (req, res, next) => {
 router.get('/admin/queue', authenticate, requireRoles('ADMIN', 'MODERATOR'), async (req, res, next) => {
   try {
     const status = req.query.status ? String(req.query.status).toUpperCase() : 'PENDING';
-    if (!['PENDING', 'APPROVED', 'REJECTED'].includes(status)) return res.status(400).json({ error: 'Invalid status' });
-    const reports = await prisma.report.findMany({ where: { status }, orderBy: { createdAt: 'asc' }, take: Math.min(100, Number(req.query.limit || 50)), select: { id: true, category: true, lat: true, lon: true, geohash: true, occurredAt: true, description: true, status: true, spamFlag: true, duplicateCandidateId: true, createdAt: true } });
+    if (!['PENDING', 'APPROVED', 'REJECTED', 'MERGED', 'ALL'].includes(status)) return res.status(400).json({ error: 'Invalid status' });
+    const where = status === 'ALL' ? {} : { status };
+    const reports = await prisma.report.findMany({ where, orderBy: { createdAt: 'asc' }, take: Math.min(100, Number(req.query.limit || 50)), select: { id: true, category: true, lat: true, lon: true, geohash: true, occurredAt: true, description: true, status: true, spamFlag: true, duplicateCandidateId: true, mergedIntoId: true, moderationNote: true, moderatedAt: true, createdAt: true } });
     res.json({ reports });
   } catch (e) { next(e); }
 });
@@ -58,7 +59,7 @@ router.post('/admin/:id/moderate', authenticate, requireRoles('ADMIN', 'MODERATO
       const target = await prisma.report.findUnique({ where: { id: body.duplicateOf } });
       if (!target || target.status !== 'APPROVED') return res.status(400).json({ error: 'Merge target must be an approved report' });
     }
-    const status = body.action === 'APPROVE' ? 'APPROVED' : 'REJECTED';
+    const status = body.action === 'APPROVE' ? 'APPROVED' : body.action === 'MERGE' ? 'MERGED' : 'REJECTED';
     const updated = await prisma.$transaction(async (tx) => {
       const item = await tx.report.update({ where: { id: report.id }, data: { status, moderationNote: body.note, moderatedAt: new Date(), ...(body.action === 'MERGE' ? { mergedIntoId: body.duplicateOf } : {}) } });
       await tx.moderationAction.create({ data: { reportId: report.id, adminId: req.user.id, action: body.action, note: body.note } });

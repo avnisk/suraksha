@@ -30,6 +30,7 @@ enum ReportStatus {
   PENDING
   APPROVED
   REJECTED
+  MERGED
 }
 
 enum ReportCategory {

@@ -6,13 +6,14 @@ import { parse, phoneSchema } from '../utils/validation.js';
 const router = Router(); router.use(authenticate, requireRoles('ADMIN', 'MODERATOR'));
 router.get('/analytics/overview', async (req, res, next) => {
   try {
-    const [users, activeAlerts, activeTrips, pendingReports, approvedReports, rejectedReports, deliveries] = await Promise.all([
+    const [users, activeAlerts, activeTrips, pendingReports, approvedReports, rejectedReports, mergedReports, deliveries] = await Promise.all([
       prisma.user.count(), prisma.alertSession.count({ where: { status: 'ACTIVE', expiresAt: { gt: new Date() } } }),
       prisma.trip.count({ where: { status: { in: ['ACTIVE', 'CHECK_IN_REQUIRED'] } } }),
       prisma.report.count({ where: { status: 'PENDING' } }), prisma.report.count({ where: { status: 'APPROVED' } }),
-      prisma.report.count({ where: { status: 'REJECTED' } }), prisma.alertDelivery.groupBy({ by: ['status'], _count: { _all: true } })
+      prisma.report.count({ where: { status: 'REJECTED' } }), prisma.report.count({ where: { status: 'MERGED' } }),
+      prisma.alertDelivery.groupBy({ by: ['status'], _count: { _all: true } })
     ]);
-    res.json({ generatedAt: new Date(), users, activeAlerts, activeTrips, reports: { pending: pendingReports, approved: approvedReports, rejected: rejectedReports }, alertDeliveries: Object.fromEntries(deliveries.map((d) => [d.status.toLowerCase(), d._count._all])) });
+    res.json({ generatedAt: new Date(), users, activeAlerts, activeTrips, reports: { pending: pendingReports, approved: approvedReports, rejected: rejectedReports, merged: mergedReports }, alertDeliveries: Object.fromEntries(deliveries.map((d) => [d.status.toLowerCase(), d._count._all])) });
   } catch (e) { next(e); }
 });
 router.get('/analytics/reports', async (req, res, next) => {

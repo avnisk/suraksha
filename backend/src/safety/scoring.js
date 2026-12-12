@@ -1,6 +1,14 @@
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
-export function timeBucket(date = new Date()) {
-  const hour = date.getHours();
+const VALID_BUCKETS = new Set(['day', 'evening', 'night']);
+const IST_OFFSET_MS = 330 * 60_000;
+
+export function timeBucket(dateOrBucket = new Date()) {
+  if (typeof dateOrBucket === 'string' && VALID_BUCKETS.has(dateOrBucket)) {
+    return dateOrBucket;
+  }
+  const date = dateOrBucket instanceof Date ? dateOrBucket : new Date(dateOrBucket);
+  // Asia/Kolkata is fixed UTC+05:30 (no DST), so shifting by +330m and reading UTC hours is timezone-independent.
+  const hour = new Date(date.getTime() + IST_OFFSET_MS).getUTCHours();
   return hour >= 6 && hour < 17 ? 'day' : hour >= 17 && hour < 21 ? 'evening' : 'night';
 }
 
