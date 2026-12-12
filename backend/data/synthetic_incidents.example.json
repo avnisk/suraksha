@@ -1,0 +1,9 @@
+{
+  "dataset": "SYNTHETIC DEMONSTRATION DATA - NOT REAL CRIME STATISTICS",
+  "generatedFor": "Suraksha safety-engine prototype",
+  "records": [
+    { "segmentId": "demo-segment-001", "incidentCount": 2, "communityReports": 1, "lighting": 0.8, "footfall": 0.7, "dataSource": "synthetic" },
+    { "segmentId": "demo-segment-002", "incidentCount": 7, "communityReports": 4, "lighting": 0.2, "footfall": 0.2, "dataSource": "synthetic" },
+    { "segmentId": "demo-segment-003", "incidentCount": 0, "communityReports": 0, "lighting": 0.5, "footfall": 0.8, "dataSource": "synthetic" }
+  ]
+}

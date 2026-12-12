@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum AlertStatus {
+  ACTIVE
+  CANCELLED
+  RESOLVED
+}
+
+enum DeliveryStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+}
+
+enum ReportStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReportCategory {
+  HARASSMENT
+  POOR_LIGHTING
+  ISOLATED_AREA
+  STALKING
+  OTHER
+}
+
+enum TripStatus {
+  ACTIVE
+  CHECK_IN_REQUIRED
+  ALERTED
+  COMPLETED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  phone        String   @unique
+  role         UserRole @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  alerts       AlertSession[]
+  trips        Trip[]
+  contacts     EmergencyContact[]
+  deviceTokens DeviceToken[]
+}
+
+model OtpChallenge {
+  id          String   @id @default(cuid())
+  phone       String
+  codeHash    String
+  expiresAt   DateTime
+  attempts    Int      @default(0)
+  consumedAt  DateTime?
+  createdAt   DateTime @default(now())
+  @@index([phone, createdAt])
+}
+
+model EmergencyContact {
+  id          String @id @default(cuid())
+  userId      String
+  name        String
+  phone       String
+  priority    Int    @default(1)
+  consentedAt DateTime?
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, priority])
+}
+
+model DeviceToken {
+  id        String @id @default(cuid())
+  userId    String
+  token     String @unique
+  platform  String @default("android")
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AlertSession {
+  id          String @id @default(cuid())
+  userId      String
+  status      AlertStatus @default(ACTIVE)
+  triggerType String @default("manual")
+  startedAt   DateTime @default(now())
+  endedAt     DateTime?
+  tokenHash   String @unique
+  expiresAt   DateTime
+  lastLat     Float?
+  lastLon     Float?
+  lastBattery Int?
+  deliveries  AlertDelivery[]
+  pings       LocationPing[]
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, status])
+}
+
+model AlertDelivery {
+  id        String @id @default(cuid())
+  alertId   String
+  channel   String
+  recipient String
+  status    DeliveryStatus @default(QUEUED)
+  providerId String?
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  alert     AlertSession @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  @@index([alertId, status])
+}
+
+model LocationPing {
+  id        String @id @default(cuid())
+  alertId   String
+  lat       Float
+  lon       Float
+  accuracy  Float?
+  battery   Int?
+  createdAt DateTime @default(now())
+  alert     AlertSession @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  @@index([alertId, createdAt])
+}
+
+model Trip {
+  id                    String @id @default(cuid())
+  userId                String
+  destinationLat        Float
+  destinationLon        Float
+  route                  Json
+  status                 TripStatus @default(ACTIVE)
+  deviationMeters        Int @default(300)
+  deviationSeconds       Int @default(60)
+  stopSeconds            Int @default(300)
+  checkInTimeoutSeconds  Int @default(60)
+  deviationSince         DateTime?
+  stationarySince        DateTime?
+  checkInDeadline        DateTime?
+  lastLat                Float?
+  lastLon                Float?
+  lastMovementAt         DateTime?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  user                   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  safeZones              TripSafeZone[]
+  @@index([userId, status])
+}
+
+model TripSafeZone {
+  id       String @id @default(cuid())
+  tripId   String
+  lat      Float
+  lon      Float
+  radiusM  Int
+  trip     Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id          String @id @default(cuid())
+  category    ReportCategory
+  lat         Float
+  lon         Float
+  geohash     String
+  occurredAt  DateTime
+  description String?
+  status      ReportStatus @default(PENDING)
+  moderationNote String?
+  spamFlag    Boolean @default(false)
+  duplicateCandidateId String?
+  mergedIntoId String?
+  createdAt   DateTime @default(now())
+  moderatedAt DateTime?
+  @@index([status, createdAt])
+  @@index([geohash, status])
+}
+
+model ContactConsentChallenge {
+  id        String @id @default(cuid())
+  contactId String @unique
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+}
+
+model ModerationAction {
+  id          String @id @default(cuid())
+  reportId    String
+  adminId     String
+  action      String
+  note        String?
+  createdAt   DateTime @default(now())
+  @@index([reportId, createdAt])
+}
+
+model RateLimitBucket {
+  key       String @id
+  count     Int @default(0)
+  windowAt  DateTime @default(now())
+}
