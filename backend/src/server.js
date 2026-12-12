@@ -1,4 +1,6 @@
 import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -17,12 +19,25 @@ import contactRoutes, { contactConsentRouter } from './routes/contacts.js';
 import { attachTrackingWebSocket } from './websocket.js';
 import { createAlert } from './services/alerts.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:', 'https://*.tile.openstreetmap.org'],
+      connectSrc: ["'self'"]
+    }
+  }
+}));
 app.use(cors({ origin: config.corsOrigin === '*' ? true : config.corsOrigin.split(',').map((s) => s.trim()), credentials: true }));
 app.use(express.json({ limit: '64kb' }));
+app.use(express.static(path.join(__dirname, '../public')));
 app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false }));
 app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'suraksha-api', time: new Date() }));
 app.use('/api/auth', authRoutes);

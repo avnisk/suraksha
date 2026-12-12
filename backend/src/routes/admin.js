@@ -31,6 +31,39 @@ router.get('/analytics/heatmap', async (req, res, next) => {
     res.json({ points: await getHeatmap({ sinceDays: Math.min(365, Math.max(1, Number(req.query.days || 180))) }) });
   } catch (e) { next(e); }
 });
+export function computeMedianTurnaroundHours(rows) {
+  const durations = (rows || [])
+    .filter((r) => r.createdAt && r.moderatedAt)
+    .map((r) => Math.max(0, (new Date(r.moderatedAt).getTime() - new Date(r.createdAt).getTime()) / 3600_000))
+    .sort((a, b) => a - b);
+
+  const count = durations.length;
+  if (count === 0) {
+    return { count: 0, medianHours: null, within24hPct: null };
+  }
+
+  const mid = Math.floor(count / 2);
+  const median = count % 2 === 1 ? durations[mid] : (durations[mid - 1] + durations[mid]) / 2;
+  const within24h = durations.filter((h) => h <= 24).length;
+
+  return {
+    count,
+    medianHours: Number(median.toFixed(2)),
+    within24hPct: Number(((within24h / count) * 100).toFixed(1))
+  };
+}
+
+router.get('/analytics/moderation', async (req, res, next) => {
+  try {
+    const days = Math.min(365, Math.max(1, Number(req.query.days || 90)));
+    const from = new Date(Date.now() - days * 86400_000);
+    const rows = await prisma.report.findMany({
+      where: { moderatedAt: { not: null }, createdAt: { gte: from } },
+      select: { createdAt: true, moderatedAt: true }
+    });
+    res.json({ days, ...computeMedianTurnaroundHours(rows), targetHours: 24 });
+  } catch (e) { next(e); }
+});
 router.patch('/users/:id/role', requireRoles('ADMIN'), async (req, res, next) => {
   try {
     const body = parse(z.object({ role: z.enum(['USER', 'MODERATOR', 'ADMIN']) }), req.body);

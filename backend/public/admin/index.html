@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suraksha Admin Dashboard</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="/admin/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-mark">S</span>
+      <div>
+        <h1>Suraksha Admin</h1>
+        <p class="subtitle">Moderation &amp; Safety Analytics (No Location History)</p>
+      </div>
+    </div>
+    <div class="topbar-actions" id="topbar-user-area" hidden>
+      <span id="user-badge" class="user-badge"></span>
+      <button id="logout-btn" type="button" class="btn btn-secondary">Log out</button>
+    </div>
+  </header>
+
+  <div id="synthetic-banner" class="banner banner-info" role="status">
+    <strong>Synthetic / Demo Data Notice:</strong> Seeded demo reports and baseline route safety scores use labelled synthetic data for prototype demonstration. Advisory only.
+  </div>
+
+  <main class="container">
+    <!-- Login View -->
+    <section id="login-view" class="card login-card" aria-labelledby="login-heading">
+      <h2 id="login-heading">Moderator / Admin Sign In</h2>
+      <p class="muted">Authenticate with your registered admin or moderator phone number.</p>
+
+      <div id="login-error" class="alert alert-error" hidden></div>
+
+      <form id="otp-request-form" class="stack">
+        <label for="phone-input">Phone Number</label>
+        <div class="row">
+          <input id="phone-input" type="tel" placeholder="+919999999999" required autocomplete="tel" />
+          <button type="submit" id="request-otp-btn" class="btn btn-primary">Request OTP</button>
+        </div>
+      </form>
+
+      <div id="dev-otp-hint" class="alert alert-info" hidden></div>
+
+      <form id="otp-verify-form" class="stack" hidden>
+        <label for="otp-input">6-Digit OTP</label>
+        <div class="row">
+          <input id="otp-input" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="123456" required />
+          <button type="submit" id="verify-otp-btn" class="btn btn-primary">Sign In</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Authenticated App View -->
+    <section id="app-view" hidden>
+      <nav class="nav-tabs" aria-label="Admin sections">
+        <button type="button" class="nav-tab active" data-section="queue">Moderation Queue</button>
+        <button type="button" class="nav-tab" data-section="analytics">Analytics</button>
+      </nav>
+
+      <div id="global-error" class="alert alert-error" hidden></div>
+
+      <!-- Moderation Queue Section -->
+      <section id="section-queue" class="section-panel">
+        <div class="toolbar">
+          <div class="status-tabs" role="tablist" aria-label="Report status filter">
+            <button type="button" class="status-tab active" data-status="PENDING">Pending</button>
+            <button type="button" class="status-tab" data-status="APPROVED">Approved</button>
+            <button type="button" class="status-tab" data-status="REJECTED">Rejected</button>
+            <button type="button" class="status-tab" data-status="MERGED">Merged</button>
+            <button type="button" class="status-tab" data-status="ALL">All</button>
+          </div>
+          <button type="button" id="refresh-queue-btn" class="btn btn-secondary">Refresh</button>
+        </div>
+
+        <div id="queue-empty" class="card muted" hidden>No reports in this queue.</div>
+        <div id="queue-list" class="queue-grid"></div>
+      </section>
+
+      <!-- Analytics Section -->
+      <section id="section-analytics" class="section-panel" hidden>
+        <div class="toolbar">
+          <h2>Platform &amp; Report Analytics</h2>
+          <button type="button" id="refresh-analytics-btn" class="btn btn-secondary">Refresh Analytics</button>
+        </div>
+
+        <div id="overview-cards" class="stats-grid"></div>
+
+        <div class="charts-grid">
+          <article class="card">
+            <h3>Reports by Category</h3>
+            <div id="category-chart" class="chart-box"></div>
+          </article>
+          <article class="card">
+            <h3>Daily Report Trend (30 Days)</h3>
+            <div id="daily-chart" class="chart-box"></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <h3>Aggregated Hotspot Map</h3>
+          <p class="muted">Circle size reflects decay-weighted riskWeight (sparse cells suppressed for privacy).</p>
+          <div id="hotspot-map" class="hotspot-map"></div>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/admin/app.js"></script>
+</body>
+</html>
