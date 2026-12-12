@@ -1,0 +1,17 @@
+{
+  "dataset": "SYNTHETIC DEMONSTRATION DATA - NOT REAL CRIME OR INFRASTRUCTURE DATA",
+  "generatedFor": "Suraksha P4 route scoring prototype",
+  "default": {
+    "incidentCount": 1,
+    "lighting": 0.5,
+    "footfall": 0.5,
+    "dataSource": "synthetic"
+  },
+  "segments": {
+    "seg-tdr1y0k": { "incidentCount": 0, "lighting": 0.9, "footfall": 0.85, "dataSource": "synthetic" },
+    "seg-tdr1y0m": { "incidentCount": 0, "lighting": 0.85, "footfall": 0.8, "dataSource": "synthetic" },
+    "seg-tdr1y0q": { "incidentCount": 4, "lighting": 0.25, "footfall": 0.2, "dataSource": "synthetic" },
+    "seg-tdr1y1h": { "incidentCount": 5, "lighting": 0.2, "footfall": 0.15, "dataSource": "synthetic" },
+    "seg-tdr1y2n": { "incidentCount": 1, "lighting": 0.75, "footfall": 0.7, "dataSource": "synthetic" }
+  }
+}
